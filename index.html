@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PharmTrack — Atishay Jain | 1024170358</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset ───────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#042C53;--blue:#185FA5;--sky:#378ADD;--pale:#E6F1FB;
+  --teal:#0F6E56;--teal-bg:#E1F5EE;
+  --amber:#BA7517;--amber-bg:#FAEEDA;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --gray:#5F5E5A;--gray-bg:#F1EFE8;
+  --border:#B5D4F4;--white:#fff;
+  --fh:'Sora',sans-serif;--fb:'DM Sans',sans-serif;
+}
+
+body{font-family:var(--fb);background:#EEF5FC;color:var(--navy);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── Shell ───────────────────────────────────────── */
+.shell{display:flex;flex:1;overflow:hidden}
+
+/* ── Sidebar ─────────────────────────────────────── */
+.sidebar{width:210px;background:var(--navy);display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand-name{font-family:var(--fh);font-size:20px;font-weight:800;color:#fff}
+.brand-name span{color:#85B7EB}
+.brand-sub{font-size:10px;color:#85B7EB;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+nav{padding:12px 0;flex:1}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;background:none;border:none;border-left:3px solid transparent;color:#85B7EB;font-family:var(--fb);font-size:13px;font-weight:500;cursor:pointer;text-align:left;transition:all .15s}
+.nav-btn:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-btn.active{background:rgba(55,138,221,.2);color:#fff;border-left-color:var(--sky)}
+.nav-icon{font-size:15px;width:18px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px}
+.sidebar-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.stu-name{font-size:12px;font-weight:600;color:#fff}
+.stu-roll{font-size:10px;color:#85B7EB}
+
+/* ── Main area ───────────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;height:50px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-family:var(--fh);font-size:15px;font-weight:700;color:var(--navy)}
+.topbar-pills{display:flex;gap:8px}
+.pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.pill-blue{background:var(--pale);color:var(--blue)}
+.pill-amber{background:var(--amber-bg);color:var(--amber)}
+.content{flex:1;overflow-y:auto;padding:20px 24px;background:#EEF5FC}
+
+/* ── Pages ───────────────────────────────────────── */
+.page{display:none}.page.active{display:block}
+
+/* ── Cards ───────────────────────────────────────── */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:18px;box-shadow:0 2px 10px rgba(4,44,83,.05)}
+.card-title{font-family:var(--fh);font-size:13px;font-weight:700;color:var(--navy);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── Stat strip ──────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:0 1px 6px rgba(4,44,83,.04)}
+.stat-lbl{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.stat-val{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--navy)}
+.stat-sub{font-size:11px;margin-top:2px;color:var(--gray)}
+
+/* ── Form grid ───────────────────────────────────── */
+.fg{display:grid;gap:12px}
+.fg-4{grid-template-columns:2fr 1fr 1fr 1fr}
+.fg-3{grid-template-columns:1fr 1fr 1fr}
+.fg-2{grid-template-columns:1fr 1fr}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.field input,.field select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;font-family:var(--fb);font-size:13px;color:var(--navy);background:#fff;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--sky)}
+.field input::placeholder{color:#aab8c8}
+
+/* ── Buttons ─────────────────────────────────────── */
+.btn{padding:9px 20px;border:none;border-radius:8px;font-family:var(--fh);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--blue)}
+.btn-green{background:var(--teal-bg);color:var(--teal);border:1px solid #9fe1cb}
+.btn-green:hover{background:#c6eede}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid #f0b8b8}
+.btn-red:hover{background:#f9d5d5}
+.btn-red:disabled{opacity:.35;cursor:not-allowed}
+.btn-sky{background:var(--pale);color:var(--blue);border:1px solid var(--border)}
+.btn-sky:hover{background:var(--border)}
+.btn-sm{padding:5px 12px;font-size:11px}
+
+/* ── Status ──────────────────────────────────────── */
+.status{margin-top:10px;padding:9px 14px;border-radius:7px;font-size:13px;font-weight:500;display:none}
+.status.vis{display:block}
+.status.ok{background:var(--teal-bg);color:var(--teal);border-left:4px solid var(--teal)}
+.status.err{background:var(--red-bg);color:var(--red);border-left:4px solid var(--red)}
+
+/* ── Tables ──────────────────────────────────────── */
+.tbl-wrap{overflow:hidden;border-radius:10px;border:1px solid var(--border)}
+.tbl-toolbar{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#fff}
+.tbl-info{font-size:12px;color:var(--gray)}
+table{width:100%;border-collapse:collapse;background:#fff}
+thead th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-family:var(--fh);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+tbody tr{border-bottom:1px solid #EEF5FC;transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--pale)}
+tbody td{padding:11px 14px;font-size:13px}
+.td-muted{color:var(--gray);font-size:12px}
+.td-bold{font-weight:700}
+.td-blue{font-family:var(--fh);font-weight:700;color:var(--blue)}
+
+/* ── Badges ──────────────────────────────────────── */
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--fh)}
+.b-ok{background:var(--teal-bg);color:var(--teal)}
+.b-low{background:var(--amber-bg);color:var(--amber)}
+.b-zero{background:var(--red-bg);color:var(--red)}
+.b-blue{background:var(--pale);color:var(--blue)}
+
+/* ── Billing layout ──────────────────────────────── */
+.bill-layout{display:grid;grid-template-columns:1fr 340px;gap:16px}
+
+/* search results */
+.med-results{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.med-result-item{padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px;border-bottom:1px solid #EEF5FC;transition:background .1s}
+.med-result-item:last-child{border-bottom:none}
+.med-result-item:hover{background:var(--pale)}
+.med-result-item.oos{opacity:.5;cursor:not-allowed}
+.mri-name{flex:1;font-weight:600}
+.mri-cat{font-size:11px;color:var(--gray)}
+.mri-price{font-weight:700;color:var(--blue);font-family:var(--fh)}
+.mri-stk{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+
+/* cart */
+.cart-box{background:#fff;border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;height:100%}
+.cart-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cart-title{font-family:var(--fh);font-size:13px;font-weight:700;color:var(--navy)}
+.cart-cnt{background:var(--sky);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px}
+.cart-items{flex:1;overflow-y:auto;min-height:120px;max-height:200px}
+.cart-item{padding:8px 14px;border-bottom:1px solid #EEF5FC;display:flex;align-items:center;gap:8px;font-size:12px}
+.cart-item:last-child{border-bottom:none}
+.ci-name{flex:1;font-weight:600;color:var(--navy)}
+.ci-unit{font-size:11px;color:var(--gray)}
+.qty-ctrl{display:flex;align-items:center;gap:4px}
+.qbtn{width:20px;height:20px;border-radius:4px;border:1px solid var(--border);background:var(--pale);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:600;line-height:1}
+.qbtn:hover{background:var(--border)}
+.qnum{font-size:12px;font-weight:700;min-width:20px;text-align:center}
+.ci-total{font-weight:700;color:var(--blue);font-family:var(--fh);min-width:44px;text-align:right}
+.ci-del{cursor:pointer;color:var(--red);font-size:13px;padding:0 2px}
+.cart-empty{text-align:center;padding:28px;color:var(--gray);font-size:12px}
+.cart-summary{padding:12px 16px;border-top:1px solid var(--border)}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:var(--blue)}
+.sum-total{font-weight:800;font-size:15px;color:var(--navy);border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+.sum-total .val{font-family:var(--fh)}
+.pat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pat-inp{width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--fb);font-size:12px;color:var(--navy);background:#fff;outline:none}
+.pat-inp:focus{border-color:var(--sky)}
+.gen-btn{width:100%;padding:10px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-family:var(--fh);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:6px}
+.gen-btn:hover{background:var(--navy)}
+.gen-btn:disabled{background:var(--gray-bg);color:var(--gray);cursor:not-allowed}
+
+/* ── Receipt modal ───────────────────────────────── */
+.modal-bg{position:fixed;inset:0;background:rgba(4,44,83,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:#fff;border-radius:14px;width:460px;max-height:90vh;overflow-y:auto}
+.modal-hd{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-hd-title{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--navy)}
+.modal-close{cursor:pointer;color:var(--gray);font-size:18px;line-height:1;background:none;border:none}
+.rcpt-header{padding:16px 20px;background:var(--navy);color:#fff}
+.rcpt-pharma{font-family:var(--fh);font-size:17px;font-weight:800}
+.rcpt-addr{font-size:11px;color:#85B7EB;margin-top:2px}
+.rcpt-invno{font-size:11px;color:#85B7EB;margin-top:8px}
+.rcpt-body{padding:16px 20px}
+.rcpt-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px;font-size:12px}
+.rcpt-lbl{color:var(--gray);font-size:11px}
+.rcpt-val{color:var(--navy);font-weight:600}
+.rcpt-tbl table{width:100%;border-collapse:collapse;font-size:12px}
+.rcpt-tbl th{padding:6px 8px;background:var(--pale);color:var(--blue);text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px}
+.rcpt-tbl td{padding:6px 8px;border-bottom:1px solid #EEF5FC;color:var(--navy)}
+.rcpt-total-box{background:var(--pale);border-radius:8px;padding:12px 14px;margin-top:14px}
+.rcpt-sum-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;color:var(--blue)}
+.rcpt-grand{font-weight:800;font-size:14px;color:var(--navy);border-top:1px solid var(--border);padding-top:8px;margin-top:6px}
+.rcpt-grand .val{font-family:var(--fh)}
+.rcpt-foot{font-size:11px;color:var(--gray);text-align:center;margin-top:12px}
+.modal-actions{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px}
+.modal-actions button{flex:1;padding:9px;border-radius:8px;font-size:12px;font-weight:700;font-family:var(--fh);cursor:pointer;border:none;transition:all .15s}
+.mac-sec{background:var(--pale);color:var(--blue)}
+.mac-pri{background:var(--blue);color:#fff}
+.mac-pri:hover{background:var(--navy)}
+
+/* ── Toast ───────────────────────────────────────── */
+.toast{position:fixed;bottom:20px;right:20px;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;z-index:200;opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none}
+.toast.in{opacity:1;transform:translateY(0)}
+.toast.ok{background:var(--teal)}
+.toast.err{background:var(--red)}
+
+/* ── Search box ──────────────────────────────────── */
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap input{width:100%;padding:9px 36px 9px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--fb);font-size:13px;color:var(--navy);background:#fff;outline:none}
+.search-wrap input:focus{border-color:var(--sky)}
+.search-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:14px;pointer-events:none}
+
+@media(max-width:700px){
+  .stats{grid-template-columns:1fr 1fr}
+  .bill-layout{grid-template-columns:1fr}
+  .fg-4{grid-template-columns:1fr 1fr}
+  .sidebar{width:0;overflow:hidden}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ══ SIDEBAR ═══════════════════════════════════════════ -->
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-name">Pharm<span>Track</span></div>
+    <div class="brand-sub">Pharmacy Suite</div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">⊞</span> Dashboard
+    </button>
+    <button class="nav-btn" onclick="showPage('inventory',this)">
+      <span class="nav-icon">💊</span> Inventory
+      <span class="nav-badge" id="lowBadge">0</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('billing',this)">
+      <span class="nav-icon">🧾</span> Quick Bill
+    </button>
+    <button class="nav-btn" onclick="showPage('invoices',this)">
+      <span class="nav-icon">📋</span> Invoices
+    </button>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="stu-name">Atishay Jain</div>
+    <div class="stu-roll">Roll No: 1024170358</div>
+  </div>
+</div>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="pageTitle">Dashboard</span>
+    <div class="topbar-pills">
+      <span class="pill pill-amber" id="lowPill">0 Low Stock</span>
+      <span class="pill pill-blue">DBMS Project</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─────────────────────────────────── -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-lbl">Total Medicines</div>
+          <div class="stat-val" id="ds-total">—</div>
+          <div class="stat-sub">in inventory</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl">Low Stock Items</div>
+          <div class="stat-val" id="ds-low" style="color:var(--amber)">—</div>
+          <div class="stat-sub">need restocking</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl">Out of Stock</div>
+          <div class="stat-val" id="ds-oos" style="color:var(--red)">—</div>
+          <div class="stat-sub">zero units</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl">Total Invoices</div>
+          <div class="stat-val" id="ds-inv">—</div>
+          <div class="stat-sub">bills generated</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-title">Inventory Snapshot</div>
+          <div id="dash-inv-list" style="font-size:13px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Invoices</div>
+          <div id="dash-invoice-list" style="font-size:13px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── INVENTORY ────────────────────────────────── -->
+    <div class="page" id="page-inventory">
+      <div class="card">
+        <div class="card-title">Add New Medicine</div>
+        <div class="fg fg-4" style="align-items:end">
+          <div class="field"><label>Medicine Name</label><input id="mName" placeholder="e.g. Paracetamol 500mg"/></div>
+          <div class="field"><label>Category</label>
+            <select id="mCat">
+              <option>General</option><option>Analgesic</option><option>Antibiotic</option>
+              <option>Antidiabetic</option><option>Antacid</option><option>Antihistamine</option>
+              <option>Electrolyte</option><option>Vitamin</option>
+            </select>
+          </div>
+          <div class="field"><label>Price (₹)</label><input id="mPrice" type="number" min="0" step="0.01" placeholder="0.00"/></div>
+          <div class="field"><label>Qty in Stock</label><input id="mStock" type="number" min="0" placeholder="0"/></div>
+        </div>
+        <div style="margin-top:12px"><button class="btn btn-primary" onclick="addMedicine()">+ Add Medicine</button></div>
+        <div class="status" id="invStatus"></div>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-toolbar">
+          <span class="tbl-info" id="invCount">Loading…</span>
+          <div style="display:flex;gap:8px">
+            <input id="invSearch" placeholder="Search…" style="padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--fb);outline:none" oninput="filterInventory()" />
+            <button class="btn btn-sky btn-sm" onclick="loadInventory()">⟳ Refresh</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Medicine</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── QUICK BILL ────────────────────────────────── -->
+    <div class="page" id="page-billing">
+      <div class="bill-layout">
+        <!-- Left: search + patient -->
+        <div>
+          <div class="search-wrap">
+            <input id="billSearch" placeholder="Search medicine to add to bill…" oninput="searchBillMeds(this.value)" autocomplete="off"/>
+            <span class="search-icon">🔍</span>
+          </div>
+          <div id="billResults"></div>
+          <div class="card" style="margin-top:0">
+            <div class="card-title" style="margin-bottom:10px">Patient Details</div>
+            <div class="pat-row">
+              <input class="pat-inp" id="patName" placeholder="Patient name (optional)"/>
+              <input class="pat-inp" id="patPhone" placeholder="Phone (optional)"/>
+            </div>
+            <div class="pat-row">
+              <input class="pat-inp" id="patDoctor" placeholder="Doctor name (optional)"/>
+              <select class="pat-inp" id="patPay">
+                <option value="CASH">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="CARD">Card</option>
+                <option value="CREDIT">Credit</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+              <label style="font-size:12px;color:var(--gray);font-weight:600">Discount %</label>
+              <input id="discPct" type="number" min="0" max="100" placeholder="0" style="width:80px;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:var(--fb);outline:none" oninput="updateCartTotals()"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: cart -->
+        <div class="cart-box">
+          <div class="cart-head">
+            <span class="cart-title">Bill Summary</span>
+            <span class="cart-cnt" id="cartCnt">0</span>
+          </div>
+          <div class="cart-items" id="cartItems">
+            <div class="cart-empty">🛒 Add medicines from the search</div>
+          </div>
+          <div class="cart-summary">
+            <div class="sum-row"><span>Subtotal</span><span id="sumSub">₹0.00</span></div>
+            <div class="sum-row"><span>Discount</span><span id="sumDisc">₹0.00</span></div>
+            <div class="sum-row sum-total"><span>Grand Total</span><span class="val" id="sumTotal">₹0.00</span></div>
+            <button class="gen-btn" id="genBtn" onclick="generateBill()" disabled>Generate Invoice</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── INVOICES ──────────────────────────────────── -->
+    <div class="page" id="page-invoices">
+      <div class="card" style="margin-bottom:14px;padding:14px 20px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="search-wrap" style="flex:1;min-width:200px;margin-bottom:0">
+            <input type="text" id="invSearch" placeholder="Search by patient name, invoice no, or phone…" oninput="filterInvoices()" />
+            <span class="search-icon">🔍</span>
+          </div>
+          <div class="field" style="margin:0;min-width:140px">
+            <select id="invPayFilter" onchange="filterInvoices()" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;font-family:var(--fb);font-size:13px;color:var(--navy);background:#fff;outline:none">
+              <option value="">All Payment Modes</option>
+              <option value="CASH">Cash</option>
+              <option value="CARD">Card</option>
+              <option value="UPI">UPI</option>
+            </select>
+          </div>
+          <button class="btn btn-sky btn-sm" onclick="clearInvSearch()" id="invClearBtn" style="display:none">✕ Clear</button>
+        </div>
+        <div id="invSearchInfo" style="font-size:12px;color:var(--gray);margin-top:8px;display:none"></div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-toolbar">
+          <span class="tbl-info" id="invListCount">Loading…</span>
+          <button class="btn btn-sky btn-sm" onclick="loadInvoices()">⟳ Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Invoice No</th><th>Patient</th><th>Items</th><th>Total</th><th>Mode</th><th>Date</th><th>View</th></tr></thead>
+          <tbody id="invoiceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ══ RECEIPT MODAL ════════════════════════════════════ -->
+<div class="modal-bg" id="modalBg" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<!-- ══ TOAST ════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API  = 'http://localhost:3000';
+let allMeds = [];   // full inventory cache
+let cart    = [];   // current bill items
+
+// ════════════════════════════════════════════════════════
+//  PAGE NAVIGATION
+// ════════════════════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  const titles = { dashboard:'Dashboard', inventory:'Inventory', billing:'Quick Bill', invoices:'Invoices' };
+  document.getElementById('pageTitle').textContent = titles[id];
+  if (id === 'inventory') loadInventory();
+  if (id === 'billing')   { loadMedCache(); renderCart(); }
+  if (id === 'invoices')  loadInvoices();
+  if (id === 'dashboard') loadDashboard();
+}
+
+// ════════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════════
+async function loadDashboard() {
+  const [meds, invoices] = await Promise.all([
+    fetch(`${API}/medicines`).then(r=>r.json()).catch(()=>[]),
+    fetch(`${API}/billing/invoices`).then(r=>r.json()).catch(()=>[])
+  ]);
+  document.getElementById('ds-total').textContent = meds.length;
+  document.getElementById('ds-low').textContent   = meds.filter(m=>m.stock>0&&m.stock<=20).length;
+  document.getElementById('ds-oos').textContent   = meds.filter(m=>m.stock===0).length;
+  document.getElementById('ds-inv').textContent   = invoices.length;
+
+  const lowCount = meds.filter(m=>m.stock<=20&&m.stock>0).length;
+  document.getElementById('lowBadge').textContent = lowCount;
+  document.getElementById('lowPill').textContent  = lowCount + ' Low Stock';
+
+  // Inventory snapshot list
+  document.getElementById('dash-inv-list').innerHTML = meds.slice(0,6).map(m => {
+    const bc = m.stock===0?'b-zero':m.stock<=20?'b-low':'b-ok';
+    return `<div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid #EEF5FC">
+      <span style="flex:1;font-weight:600">${m.name}</span>
+      <span class="badge ${bc}">${m.stock===0?'Out':m.stock}</span>
+    </div>`;
+  }).join('') || '<p style="color:var(--gray)">No medicines yet.</p>';
+
+  // Recent invoices
+  document.getElementById('dash-invoice-list').innerHTML = invoices.slice(0,5).map(i =>
+    `<div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid #EEF5FC">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:12px">${i.invoice_no}</div>
+        <div style="font-size:11px;color:var(--gray)">${i.patient_name}</div>
+      </div>
+      <span style="font-family:var(--fh);font-weight:700;color:var(--blue)">₹${parseFloat(i.grand_total).toFixed(2)}</span>
+    </div>`
+  ).join('') || '<p style="color:var(--gray)">No invoices yet.</p>';
+}
+
+// ════════════════════════════════════════════════════════
+//  INVENTORY
+// ════════════════════════════════════════════════════════
+async function loadInventory() {
+  const res  = await fetch(`${API}/medicines`).catch(()=>null);
+  if (!res) return;
+  allMeds = await res.json();
+  renderInventory(allMeds);
+}
+
+function filterInventory() {
+  const q = document.getElementById('invSearch').value.toLowerCase();
+  renderInventory(allMeds.filter(m => m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q)));
+}
+
+function renderInventory(list) {
+  document.getElementById('invCount').textContent = list.length + ' medicine(s)';
+  const body = document.getElementById('invBody');
+  if (!list.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--gray)">No medicines found.</td></tr>'; return; }
+  body.innerHTML = list.map(m => {
+    const bc = m.stock===0?'b-zero':m.stock<=20?'b-low':'b-ok';
+    return `<tr>
+      <td class="td-muted">${m.id}</td>
+      <td class="td-bold">${m.name}</td>
+      <td><span class="badge b-blue">${m.category}</span></td>
+      <td class="td-blue">₹${parseFloat(m.price).toFixed(2)}</td>
+      <td><span class="badge ${bc}">${m.stock===0?'Out of Stock':m.stock}</span></td>
+      <td>
+        <button class="btn btn-red btn-sm" ${m.stock===0?'disabled':''} onclick="directSell(${m.id},'${m.name}')">Sell −1</button>
+        <button class="btn btn-green btn-sm" onclick="restock(${m.id},'${m.name}')">Restock +10</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function addMedicine() {
+  const name  = document.getElementById('mName').value.trim();
+  const cat   = document.getElementById('mCat').value;
+  const price = document.getElementById('mPrice').value;
+  const stock = document.getElementById('mStock').value;
+  if (!name || price==='' || stock==='') return showStatus('invStatus','Please fill all fields.','err');
+  if (price<0||stock<0)                  return showStatus('invStatus','No negative values.','err');
+
+  const res  = await fetch(`${API}/medicines/add`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,category:cat,price,stock})}).catch(()=>null);
+  if (!res) return showStatus('invStatus','Server not reachable.','err');
+  const data = await res.json();
+  if (res.ok) {
+    showStatus('invStatus', data.message, 'ok');
+    ['mName','mPrice','mStock'].forEach(id => document.getElementById(id).value='');
+    loadInventory();
+    toast(data.message,'ok');
+  } else { showStatus('invStatus', data.error, 'err'); }
+}
+
+async function directSell(id, name) {
+  const res  = await fetch(`${API}/medicines/sell/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({qty:1})}).catch(()=>null);
+  const data = res ? await res.json() : { error:'No response' };
+  res&&res.ok ? toast(`Sold 1 unit of ${name}`,'ok') : toast(data.error,'err');
+  loadInventory();
+}
+
+async function restock(id, name) {
+  const res  = await fetch(`${API}/medicines/restock/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({qty:10})}).catch(()=>null);
+  const data = res ? await res.json() : { error:'No response' };
+  res&&res.ok ? toast(`${name} restocked +10`,'ok') : toast(data.error,'err');
+  loadInventory();
+}
+
+// ════════════════════════════════════════════════════════
+//  BILLING — Quick Bill
+// ════════════════════════════════════════════════════════
+async function loadMedCache() {
+  const res = await fetch(`${API}/medicines`).catch(()=>null);
+  if (res) allMeds = await res.json();
+}
+
+function searchBillMeds(q) {
+  if (!q.trim()) { document.getElementById('billResults').innerHTML=''; return; }
+  const list = allMeds.filter(m => m.name.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('billResults').innerHTML = list.length
+    ? `<div class="med-results">${list.map(m => {
+        const oos  = m.stock === 0;
+        const sc   = m.stock===0?'b-zero':m.stock<=20?'b-low':'b-ok';
+        const stxt = m.stock===0?'Out of Stock':m.stock<=20?`${m.stock} Low`:`${m.stock} In Stock`;
+        return `<div class="med-result-item${oos?' oos':''}" onclick="${oos?'':'addToCart('+m.id+')'}" title="${oos?'Out of stock':'Add to bill'}">
+          <div class="mri-name">${m.name}</div>
+          <span class="mri-cat">${m.category}</span>
+          <span class="mri-price">₹${parseFloat(m.price).toFixed(2)}</span>
+          <span class="badge ${sc} mri-stk">${stxt}</span>
+        </div>`;
+      }).join('')}</div>`
+    : '<p style="font-size:13px;color:var(--gray);padding:8px 0">No results.</p>';
+}
+
+function addToCart(id) {
+  const med = allMeds.find(m => m.id === id);
+  if (!med || med.stock === 0) return toast('Out of stock!','err');
+  const ex  = cart.find(c => c.id === id);
+  if (ex) {
+    if (ex.qty >= med.stock) return toast(`Only ${med.stock} units available`,'err');
+    ex.qty++;
+  } else {
+    cart.push({ id: med.id, name: med.name, price: parseFloat(med.price), stock: med.stock, qty: 1 });
+  }
+  updateCartTotals();
+  renderCart();
+  toast(`${med.name} added`,'ok');
+}
+
+function changeCartQty(id, delta) {
+  const item = cart.find(c=>c.id===id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c=>c.id!==id);
+  else if (item.qty > item.stock) { item.qty--; toast('Not enough stock','err'); }
+  updateCartTotals();
+  renderCart();
+}
+
+function renderCart() {
+  const el = document.getElementById('cartItems');
+  if (!cart.length) { el.innerHTML='<div class="cart-empty">🛒 Add medicines from the search</div>'; }
+  else el.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <div style="flex:1"><div class="ci-name">${c.name}</div><div class="ci-unit">₹${c.price.toFixed(2)} each</div></div>
+      <div class="qty-ctrl">
+        <div class="qbtn" onclick="changeCartQty(${c.id},-1)">−</div>
+        <div class="qnum">${c.qty}</div>
+        <div class="qbtn" onclick="changeCartQty(${c.id},1)">+</div>
+      </div>
+      <div class="ci-total">₹${(c.price*c.qty).toFixed(2)}</div>
+      <div class="ci-del" onclick="cart=cart.filter(x=>x.id!==${c.id});renderCart();updateCartTotals()">✕</div>
+    </div>`).join('');
+  document.getElementById('cartCnt').textContent = cart.length;
+  document.getElementById('genBtn').disabled = cart.length === 0;
+}
+
+function updateCartTotals() {
+  const disc = parseFloat(document.getElementById('discPct').value)||0;
+  let sub = 0;
+  cart.forEach(c => sub += c.price * c.qty);
+  const discAmt = sub*(disc/100);
+  const grand   = sub - discAmt;
+  document.getElementById('sumSub').textContent  = '₹'+sub.toFixed(2);
+  document.getElementById('sumDisc').textContent = '₹'+discAmt.toFixed(2);
+  document.getElementById('sumTotal').textContent= '₹'+grand.toFixed(2);
+}
+
+async function generateBill() {
+  if (!cart.length) return;
+  const disc   = parseFloat(document.getElementById('discPct').value)||0;
+  const body   = {
+    patient_name:  document.getElementById('patName').value || 'Walk-in',
+    patient_phone: document.getElementById('patPhone').value,
+    payment_mode:  document.getElementById('patPay').value,
+    discount_pct:  disc,
+    items: cart.map(c => ({ medicine_id: c.id, quantity: c.qty }))
+  };
+  const res  = await fetch(`${API}/billing/generate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>null);
+  if (!res) return toast('Server not reachable.','err');
+  const data = await res.json();
+  if (!res.ok) return toast(data.error,'err');
+
+  // Show receipt
+  showReceipt(data.invoice);
+  // Clear cart
+  cart = [];
+  renderCart();
+  updateCartTotals();
+  document.getElementById('discPct').value = '';
+  document.getElementById('billSearch').value = '';
+  document.getElementById('billResults').innerHTML = '';
+  // Refresh cache
+  loadMedCache();
+}
+
+// ════════════════════════════════════════════════════════
+//  INVOICES LIST
+// ════════════════════════════════════════════════════════
+let allInvoices = [];   // full invoice cache for client-side search
+
+async function loadInvoices() {
+  const res  = await fetch(`${API}/billing/invoices`).catch(()=>null);
+  if (!res) return;
+  allInvoices = await res.json();
+  renderInvoiceTable(allInvoices);
+}
+
+function renderInvoiceTable(list) {
+  document.getElementById('invListCount').textContent = list.length + ' invoice(s)';
+  const body = document.getElementById('invoiceBody');
+  if (!list.length) {
+    body.innerHTML='<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--gray)">No invoices match your search.</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(i => `<tr>
+    <td class="td-muted">${i.id}</td>
+    <td class="td-bold" style="color:var(--blue)">${i.invoice_no}</td>
+    <td>${i.patient_name}</td>
+    <td>${i.item_count}</td>
+    <td class="td-blue">₹${parseFloat(i.grand_total).toFixed(2)}</td>
+    <td><span class="badge b-blue">${i.payment_mode}</span></td>
+    <td class="td-muted">${new Date(i.sale_date).toLocaleDateString('en-IN')}</td>
+    <td><button class="btn btn-sky btn-sm" onclick="viewInvoice(${i.id})">View</button></td>
+  </tr>`).join('');
+}
+
+function filterInvoices() {
+  const q      = (document.getElementById('invSearch').value || '').trim().toLowerCase();
+  const mode   = (document.getElementById('invPayFilter').value || '').toUpperCase();
+  const info   = document.getElementById('invSearchInfo');
+  const clrBtn = document.getElementById('invClearBtn');
+
+  const filtered = allInvoices.filter(i => {
+    const matchQ = !q ||
+      (i.patient_name  || '').toLowerCase().includes(q) ||
+      (i.invoice_no    || '').toLowerCase().includes(q) ||
+      (i.patient_phone || '').toLowerCase().includes(q);
+    const matchMode = !mode || (i.payment_mode || '').toUpperCase() === mode;
+    return matchQ && matchMode;
+  });
+
+  const hasFilter = q || mode;
+  clrBtn.style.display = hasFilter ? 'inline-flex' : 'none';
+
+  if (hasFilter) {
+    info.style.display = 'block';
+    info.textContent = `Showing ${filtered.length} of ${allInvoices.length} invoice(s)`;
+  } else {
+    info.style.display = 'none';
+  }
+
+  renderInvoiceTable(filtered);
+}
+
+function clearInvSearch() {
+  document.getElementById('invSearch').value = '';
+  document.getElementById('invPayFilter').value = '';
+  document.getElementById('invClearBtn').style.display = 'none';
+  document.getElementById('invSearchInfo').style.display = 'none';
+  renderInvoiceTable(allInvoices);
+}
+
+async function viewInvoice(id) {
+  const res  = await fetch(`${API}/billing/invoices/${id}`).catch(()=>null);
+  if (!res) return toast('Server error.','err');
+  const inv  = await res.json();
+  showReceipt(inv, true);
+}
+
+// ════════════════════════════════════════════════════════
+//  RECEIPT MODAL
+// ════════════════════════════════════════════════════════
+function showReceipt(inv, readOnly=false) {
+  const items = inv.items || [];
+  const date  = inv.sale_date
+    ? new Date(inv.sale_date).toLocaleString('en-IN')
+    : new Date().toLocaleString('en-IN');
+
+  document.getElementById('modalBox').innerHTML = `
+    <div class="modal-hd">
+      <span class="modal-hd-title">Invoice — ${inv.invoice_no}</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="rcpt-header">
+      <div class="rcpt-pharma">PharmTrack Pharmacy</div>
+      <div class="rcpt-addr">Atishay Jain · Roll No: 1024170358 · DBMS Project</div>
+      <div class="rcpt-invno">${inv.invoice_no} &nbsp;·&nbsp; ${date}</div>
+    </div>
+    <div class="rcpt-body">
+      <div class="rcpt-2col">
+        <div><div class="rcpt-lbl">Patient</div><div class="rcpt-val">${inv.patient_name||'Walk-in'}</div></div>
+        <div><div class="rcpt-lbl">Phone</div><div class="rcpt-val">${inv.patient_phone||'—'}</div></div>
+        <div><div class="rcpt-lbl">Payment Mode</div><div class="rcpt-val">${inv.payment_mode||'CASH'}</div></div>
+        <div><div class="rcpt-lbl">Items</div><div class="rcpt-val">${items.length}</div></div>
+      </div>
+      <div class="rcpt-tbl">
+        <table>
+          <thead><tr><th>Medicine</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+          <tbody>
+            ${items.map(i=>`<tr>
+              <td>${i.medicine_name}</td>
+              <td>${i.quantity}</td>
+              <td>₹${parseFloat(i.unit_price).toFixed(2)}</td>
+              <td style="font-weight:700">₹${parseFloat(i.line_total).toFixed(2)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="rcpt-total-box">
+        <div class="rcpt-sum-row"><span>Subtotal</span><span>₹${parseFloat(inv.subtotal||0).toFixed(2)}</span></div>
+        <div class="rcpt-sum-row"><span>Discount</span><span>−₹${parseFloat(inv.discount_amt||0).toFixed(2)}</span></div>
+        <div class="rcpt-sum-row rcpt-grand"><span>Grand Total</span><span class="val">₹${parseFloat(inv.grand_total||0).toFixed(2)}</span></div>
+      </div>
+      <div class="rcpt-foot">Thank you for visiting PharmTrack &nbsp;·&nbsp; Get well soon!</div>
+    </div>
+    <div class="modal-actions">
+      <button class="mac-sec" onclick="closeModal()">${readOnly?'Close':'Close'}</button>
+      <button class="mac-pri" onclick="window.print()">🖨 Print Receipt</button>
+      ${!readOnly?'<button class="mac-pri" style="background:var(--teal)" onclick="closeModal();newBill()">New Bill</button>':''}
+    </div>`;
+  document.getElementById('modalBg').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+function newBill() {
+  document.getElementById('patName').value = '';
+  document.getElementById('patPhone').value = '';
+}
+
+// ════════════════════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════════════════════
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = `status ${type} vis`;
+  setTimeout(() => el.classList.remove('vis'), 3500);
+}
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} in`;
+  setTimeout(() => t.classList.remove('in'), 2500);
+}
+
+// ── Boot ────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadDashboard();
+  loadMedCache();
+});
+</script>
+</body>
+</html>
